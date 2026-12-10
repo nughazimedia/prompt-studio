@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="PROMPT STUDIO - Platform untuk membuat, mengedit, dan menghasilkan prompt AI profesional dengan format terstruktur.">
+  <title>PROMPT STUDIO — Create. Design. Generate. Produce.</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+
+  <!-- App styles -->
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/tools.css">
+
+  <!-- Libraries (CDN with fallback) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"
+          onerror="console.warn('JSZip failed to load')"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"
+          onerror="console.warn('jsPDF failed to load')"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
+          onerror="console.warn('qrcode.js failed to load'); window.__qrcodeFailed = true;"></script>
+  <!-- qrcode generator (different lib, more reliable) -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"
+          onerror="console.warn('qrcode-generator failed')"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"
+          onerror="console.warn('html2canvas failed to load')"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ============================ HEADER ============================ -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="logo">P</div>
+        <div>
+          <div class="name">PROMPT <span class="accent">STUDIO</span></div>
+          <div class="tagline">Create. Design. Generate. Produce.</div>
+        </div>
+      </div>
+
+      <div class="header-tools-menu">
+        <button title="Pilih Tools">
+          <span>☰</span>
+          <span class="label-hide">Tools</span>
+          <span>▾</span>
+        </button>
+        <div class="tools-dropdown"></div>
+      </div>
+
+      <!-- Global search (visible di semua tool yang punya prompt) -->
+      <div class="header-search">
+        <span class="header-search-icon">🔍</span>
+        <input type="search" id="header-search-input" placeholder="Cari prompt..." autocomplete="off">
+      </div>
+
+      <div class="header-actions">
+        <button class="icon-btn" data-action="undo" title="Undo (Ctrl+Z)" disabled>↶</button>
+        <button class="icon-btn" data-action="redo" title="Redo (Ctrl+Y)" disabled>↷</button>
+        <button class="icon-btn" data-action="reset" title="Reset Tool">⟲</button>
+
+        <span style="width:1px;height:20px;background:var(--border);margin:0 4px"></span>
+
+        <button class="ghost-btn" data-action="code-generator" title="Code Generator - Buat kode untuk tambah prompt">⚙ <span class="label-hide">Code Gen</span></button>
+        <button class="ghost-btn" data-action="github-publish" title="Publish aplikasi ke GitHub Pages">🐙 <span class="label-hide">GitHub</span></button>
+        <button class="ghost-btn" data-action="save-prompt" title="Simpan prompt yang dibuat di Code Generator" id="save-prompt-btn">💾 <span class="label-hide">Simpan</span> <span class="btn-badge" id="saved-count" style="display:none">0</span></button>
+        <button class="primary-btn" data-action="export-catalog" title="Download prompt-catalog.js baru (semua prompt + yang disimpan)">📤 <span class="label-hide">Export</span></button>
+        <button class="icon-btn" data-action="donate" title="Dukung pengembangan via donasi" style="color:#f59e0b">❤</button>
+
+        <button class="icon-btn mobile-sidebar-toggle" title="Pengaturan" style="display:none">⚙</button>
+      </div>
+    </header>
+
+    <!-- ============================ BODY ============================ -->
+    <div class="app-body">
+      <!-- Canvas Area -->
+      <div class="app-canvas-area">
+        <div class="canvas-toolbar">
+          <div class="tool-name"></div>
+          <div class="divider"></div>
+          <button class="icon-btn" data-canvas="zoom-out" title="Zoom Out">−</button>
+          <span class="zoom-display">100%</span>
+          <button class="icon-btn" data-canvas="zoom-in" title="Zoom In">+</button>
+          <button class="icon-btn" data-canvas="fit" title="Fit to Screen">⤢</button>
+          <button class="icon-btn" data-canvas="grid" title="Toggle Grid">▦</button>
+          <button class="icon-btn" data-canvas="fullscreen" title="Fullscreen">⛶</button>
+        </div>
+        <div class="canvas-container"></div>
+      </div>
+
+      <!-- Sidebar -->
+      <aside class="app-sidebar">
+        <div class="sidebar-handle"></div>
+        <div class="sidebar-header">
+          <h2><span class="icon">⚙</span> <span id="sidebar-title">Pengaturan</span></h2>
+        </div>
+        <div class="sidebar-content"></div>
+      </aside>
+    </div>
+
+    <!-- ============================ FOOTER (STATIC) ============================ -->
+    <footer class="app-footer">
+      <div class="footer-left">
+        <span class="footer-logo">P</span>
+        <span class="footer-text">© 2026 <strong>PROMPT STUDIO</strong></span>
+        <span class="footer-sep">·</span>
+        <span class="footer-version">v3.4.0</span>
+        <span class="footer-sep">·</span>
+        <a class="footer-link" data-action="github-publish" title="Publish ke GitHub Pages">🐙 Publish ke GitHub</a>
+        <span class="footer-sep">·</span>
+        <a class="footer-link" data-action="download-zip" title="Download ZIP siap GitHub">📦 Download ZIP</a>
+        <span class="footer-sep">·</span>
+        <a class="footer-link" data-action="donate" title="Dukung pengembangan">❤ Donasi</a>
+      </div>
+      <div class="footer-right">
+        <span class="footer-meta" id="footer-prompt-count">📋 0 prompt</span>
+        <span class="footer-sep">·</span>
+        <span class="footer-meta" id="footer-cat-count">📂 0 kategori</span>
+        <span class="footer-sep">·</span>
+        <a class="footer-link" href="https://pages.github.com" target="_blank" rel="noopener" title="GitHub Pages">🌐 GitHub Pages</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modals & Notifications container -->
+  <div class="notifications"></div>
+
+  <!-- ============================ SCRIPTS ============================ -->
+  <!-- Core (order matters) -->
+  <script src="assets/js/core/storage.js"></script>
+  <script src="assets/js/core/saved-prompts.js"></script>
+  <script src="assets/js/core/catalog-exporter.js"></script>
+  <script src="assets/js/core/registry.js"></script>
+  <script src="assets/js/core/app.js"></script>
+
+  <!-- Tools - Native Prompt Generators -->
+  <script src="assets/js/tools/bank-prompt.js"></script>
+  <script src="assets/js/tools/prompt-guru.js"></script>
+  <script src="assets/js/tools/prompt-viral.js"></script>
+  <script src="assets/js/tools/prompt-browser.js"></script>
+  <!-- New: Unified Prompt Catalog (all categories merged) -->
+  <script src="assets/js/tools/prompt-catalog.js"></script>
+  <!-- New: Structured Prompt Builder (Role/Task/Context/Constraints/Negative/Output/Delimiter) -->
+  <script src="assets/js/tools/prompt-builder.js"></script>
+  <!-- New: Code Generator (generate kode JS untuk tambah prompt manual) -->
+  <script src="assets/js/tools/code-generator.js"></script>
+  <!-- New: GitHub Publisher -->
+  <script src="assets/js/core/github.js"></script>
+
+  <script>
+    // Mobile sidebar toggle - show on small screens
+    function updateMobileToggle() {
+      const toggle = document.querySelector('.mobile-sidebar-toggle');
+      if (toggle) toggle.style.display = window.innerWidth <= 768 ? 'flex' : 'none';
+    }
+    window.addEventListener('resize', updateMobileToggle);
+    updateMobileToggle();
+
+    // Library load check
+    window.addEventListener('load', () => {
+      if (typeof qrcode === 'undefined' && typeof QRCode === 'undefined') {
+        console.warn('QR Code library not loaded - QR tools will not work');
+      }
+      // Re-map qrcode generator if needed
+      if (typeof qrcode === 'undefined' && typeof QRCode !== 'undefined') {
+        // Some libs export as QRCode
+        if (typeof QRCode === 'function') {
+          window.qrcode = QRCode;
+        }
+      }
+    });
+
+    // Prevent body scroll on mobile
+    document.addEventListener('touchmove', (e) => {
+      if (e.target.closest('.canvas-container') || e.target.closest('.sidebar-content')) return;
+      // Allow normal touch
+    }, { passive: true });
+
+    // Initial sidebar title
+    document.getElementById('sidebar-title').textContent = 'Pengaturan Tool';
+  </script>
+</body>
+</html>
