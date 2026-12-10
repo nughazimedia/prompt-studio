@@ -1,47 +1,82 @@
-# PROMPT STUDIO v3.4.0
+# PROMPT STUDIO v3.5.0
 
 **Create. Design. Generate. Produce.**
 
 Platform untuk membuat, mengedit, dan menghasilkan prompt AI profesional dengan format terstruktur (7 elemen: Role, Task, Context, Constraints, Negative, Output, Delimiter).
 
-## Yang Baru di v3.4.0
+## Yang Baru di v3.5.0
 
-### 1. Rename: PROMPTTOOLS STUDIO → PROMPT STUDIO
-Semua branding diubah menjadi "PROMPT STUDIO" — lebih singkat dan mudah diingat.
+### 1. Code Generator Lebih Bersih
+**Mode Simple:**
+- Hanya 2 section: "Metadata Prompt" + "Isi Prompt"
+- Bagian "Kode JavaScript Siap Tempel" dihapus
 
-### 2. Tombol Hapus Prompt (🗑)
-Setiap kartu prompt sekarang punya tombol 🗑 (di sebelah tombol favorit ❤️):
-- Klik 🗑 → muncul konfirmasi "Yakin hapus prompt?"
-- Konfirmasi → prompt dihilangkan dari katalog
-- Prompt yang dihapus tersimpan di localStorage (bisa dipulihkan)
-- **Tombol "Lihat Dihapus"** di sidebar menampilkan daftar prompt yang dihapus
-  - Bisa pulihkan per prompt (tombol ↺)
-  - Bisa pulihkan semua sekaligus
-  - Bisa hapus permanen
+**Mode Structured (7 elemen):**
+- 3 section: "Metadata Prompt" + "Isi 7 Elemen Prompt" + "Struktur Isi Prompt"
+- "Kode JavaScript Siap Tempel" diganti jadi "Struktur Isi Prompt" yang menampilkan teks prompt final (gabungan 7 elemen)
+- Tombol: "📋 Salin Prompt" + "💾 Download .txt" (bukan salin kode JS lagi)
 
-### 3. Export dengan Deletion Filter
-Saat klik tombol **Export** di header, file `prompt-catalog.js` baru sekarang juga berisi filter untuk menghilangkan prompt yang sudah dihapus:
-- Saved prompts → di-inject sebelum `return promptList;`
-- Deletion filter → di-inject setelah ID assignment, filter berdasarkan `title|subcat|source`
-- Hasil: file baru tidak akan berisi prompt yang sudah dihapus
+**Sidebar Code Generator:**
+- Hapus section "Cara Pakai"
+- Hapus tombol "Salin Kode" dan "Download .js"
+- Hanya: Mode Generator + Simpan Prompt + Reset Form
+
+### 2. Sidebar Katalog Lebih Ringkas
+Sidebar kanan sekarang lebih bersih (no outer scroll):
+- Hapus judul kategori (mis: "🎬 Video")
+- Hapus keterangan jumlah prompt (mis: "96 prompt di kategori Video. Total 670 prompt...")
+- Hapus stat-card (Prompt Kategori / Sub-kategori)
+- Hapus section "Tips"
+- Hanya: "Filter Sub-kategori" + daftar sub-kategori + "Aksi" section
+
+### 3. Footer Lebih Bersih
+Dihapus dari footer:
+- ~~🐙 Publish ke GitHub~~
+- ~~📦 Download ZIP~~
+- ~~🌐 GitHub Pages~~
+
+Footer sekarang hanya: `© 2026 PROMPT STUDIO · v3.5.0 · ❤ Donasi | 📋 670 prompt · 📂 10 kategori`
+
+### 4. Header Le Bersih
+- Hapus tombol "🐙 GitHub"
+- Ganti teks "Code Gen" → "Code Generator"
+
+Header sekarang: `[↶][↷][⟲] | [⚙ Code Generator] [💾 Simpan] [📤 Export] [❤]`
+
+### 5. Canvas Toolbar: Marquee Sapaan Dinamis
+Dihapus dari canvas toolbar:
+- ~~− 100% +~~ (zoom controls)
+- ~~⤢~~ (fit to screen)
+- ~~▦~~ (grid toggle)
+- ~~⛶~~ (fullscreen)
+
+Diganti dengan **marquee sapaan dinamis** yang berubah sesuai waktu:
+```
+🌞 Selamat siang, Selamat datang di PROMPT STUDIO! • Waktu sekarang: 14.53 WIB • Kamis, 10 Desember 2026 • Buat prompt AI profesional dengan format 7-elemen terstruktur • 670+ prompt siap pakai dalam 10 kategori • Selamat berkarya!
+```
+
+Sapaan berubah berdasarkan jam:
+- 00:00-05:00: "Selamat malam" 🌙
+- 05:00-11:00: "Selamat pagi" ☀️
+- 11:00-15:00: "Selamat siang" 🌞
+- 15:00-18:00: "Selamat sore" 🌤️
+- 18:00-22:00: "Selamat malam" 🌆
+- 22:00-24:00: "Selamat malam" 🌙
+
+Update otomatis setiap 1 menit.
 
 ---
 
-## Header Layout (v3.4.0)
+## Header Layout (v3.5.0)
 
 ```
-[P] PROMPT STUDIO   [☰ Tools ▾]   [🔍 Cari prompt...]   [↶][↷][⟲]  |  [⚙ Code Gen] [🐙 GitHub] [💾 Simpan] [📤 Export] [❤]
+[P] PROMPT STUDIO   [☰ Tools ▾]   [🔍 Cari prompt...]   [↶][↷][⟲]  |  [⚙ Code Generator] [💾 Simpan] [📤 Export] [❤]
 ```
 
-### Tombol di Header
-- **Tools**: 10 kategori flat (Video, Gambar, Pendidikan, Sosial Media, Bisnis, Penulisan, Kreatif, Teknologi, Prompt Builder, Semua)
-- **Search**: cari prompt di semua kategori
-- **Undo/Redo/Reset**: kontrol tool aktif
-- **Code Gen**: buka Code Generator
-- **GitHub**: publish aplikasi ke GitHub Pages
-- **Simpan**: lihat prompt tersimpan (badge counter)
-- **Export**: download prompt-catalog.js baru (original + saved - deleted)
-- **❤**: donasi
+### Canvas Toolbar
+```
+[tool-name] | [marquee sapaan dinamis berjalan]
+```
 
 ---
 
@@ -56,17 +91,16 @@ Saat klik tombol **Export** di header, file `prompt-catalog.js` baru sekarang ju
 ### Favorit (❤️)
 - Klik ❤️ pada kartu → simpan ke favorit
 - Klik "Lihat Favorit" di sidebar → lihat koleksi favorit
-- Favorit tersimpan di browser (localStorage)
 
 ### Hapus Prompt (🗑)
 - Klik 🗑 pada kartu → hapus prompt dari katalog
 - Klik "Lihat Dihapus" di sidebar → lihat & pulihkan prompt yang dihapus
-- Prompt dihapus juga difilter saat Export
 
 ### Code Generator (⚙)
-- Mode Simple: 1 teks prompt dengan `[placeholder]`
-- Mode Structured: 7 elemen (Role/Task/Context/Constraints/Negative/Output/Delimiter)
-- Generate kode JS siap tempel
+- **Mode Simple**: 1 teks prompt dengan `[placeholder]`
+- **Mode Structured**: 7 elemen + preview "Struktur Isi Prompt" real-time
+- Tombol: Simpan Prompt, Reset Form
+- Untuk Structured: Salin Prompt, Download .txt
 
 ### Save & Export
 1. Buat prompt di Code Generator → klik "Simpan Prompt"
@@ -75,18 +109,8 @@ Saat klik tombol **Export** di header, file `prompt-catalog.js` baru sekarang ju
 4. File baru berisi: original + saved - deleted
 5. Replace file lama → refresh → selesai!
 
-### Publish ke GitHub Pages
-1. Klik "🐙 GitHub" di header
-2. Buat Personal Access Token (scope: `repo`, `workflow`)
-3. Isi form: Token, Nama Repo, Branch (default: main)
-4. Pilih **Public** (gratis untuk GitHub Pages)
-5. Centang "Aktifkan GitHub Pages otomatis"
-6. Klik "Publish Sekarang"
-7. Aplikasi online di `https://[username].github.io/[repo]/`
-
 ### Donasi (❤)
 - 4 platform: Saweria, Trakteer, Ko-fi, PayPal
-- Edit link di `assets/js/core/saved-prompts.js` → `WTS.Donate.LINKS`
 
 ---
 
@@ -98,8 +122,6 @@ python3 -m http.server 3000
 ```
 Buka `http://localhost:3000`.
 
-**Catatan:** Aplikasi harus dijalankan via HTTP server (bukan `file://`) agar fitur Export berfungsi.
-
 ---
 
 ## Struktur File
@@ -109,24 +131,23 @@ webtools-studio/
 ├── index.html                          # Entry point (PROMPT STUDIO)
 ├── assets/
 │   ├── css/
-│   │   ├── main.css                    # Theme, layout, footer, search header
+│   │   ├── main.css                    # Theme, layout, footer, marquee greeting
 │   │   └── tools.css                   # Tool-specific styles
 │   ├── js/
 │   │   ├── core/
 │   │   │   ├── storage.js              # State, Storage, Notify, History, Modal
 │   │   │   ├── saved-prompts.js        # SavedPrompts manager + Donate module
-│   │   │   ├── catalog-exporter.js     # Export prompt-catalog.js (saved + deletion filter)
+│   │   │   ├── catalog-exporter.js     # Export prompt-catalog.js
 │   │   │   ├── registry.js             # 10 kategori flat + Code Generator (header)
-│   │   │   ├── app.js                  # App bootstrap, header bindings
-│   │   │   └── github.js               # GitHub Publisher (token upload + ZIP)
+│   │   │   └── app.js                  # App bootstrap, header bindings, marquee
 │   │   └── tools/
 │   │       ├── bank-prompt.js          # Sumber data: 303 prompt
 │   │       ├── prompt-guru.js          # Sumber data: 42 prompt guru
 │   │       ├── prompt-viral.js         # Sumber data: 100 prompt video+gambar
 │   │       ├── prompt-browser.js       # Sumber data: 60+ prompt multi-kategori
-│   │       ├── prompt-catalog.js       # Unified catalog (10 kategori + 200 prompt baru + delete/restore)
+│   │       ├── prompt-catalog.js       # Unified catalog (sidebar ringkas)
 │   │       ├── prompt-builder.js       # Structured Prompt Builder (7 elemen)
-│   │       └── code-generator.js       # Code Generator (simple + structured)
+│   │       └── code-generator.js       # Code Generator (simple + structured, no JS code section)
 └── scripts/
     └── server.js                       # Node.js static server (port 3000)
 ```
@@ -137,7 +158,6 @@ webtools-studio/
 
 - `Ctrl+Z` — Undo
 - `Ctrl+Y` — Redo
-- `Ctrl+G` — Buka GitHub publisher
 
 ---
 

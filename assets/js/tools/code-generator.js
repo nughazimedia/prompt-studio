@@ -80,10 +80,10 @@ WTS.Tools.CodeGenerator = {
       .replace(/\$\{/g, '\\${');
   },
 
-  // Build the structured prompt (same as PromptBuilder)
+  // Build the structured prompt (delimiter otomatis """)
   buildStructuredPrompt() {
     const s = this.state;
-    const d = s.delimiter || '"""';
+    const d = '"""'; // delimiter otomatis
     const parts = [];
     parts.push('=== PERAN (ROLE) ===');
     parts.push(s.role || '[Belum diisi]');
@@ -109,13 +109,6 @@ WTS.Tools.CodeGenerator = {
       parts.push(d);
       parts.push(s.sourceText);
       parts.push(d);
-      if (s.reference && s.reference.trim()) {
-        parts.push('');
-        parts.push('Contoh gaya penulisan referensi:');
-        parts.push(d);
-        parts.push(s.reference);
-        parts.push(d);
-      }
     }
     return parts.join('\n');
   },
@@ -344,23 +337,7 @@ WTS.Tools.PromptCatalog.build = (function() {
 
       <div class="section-divider">Aksi</div>
       <button class="btn-block btn-primary mb-2" data-action="save">💾 Simpan Prompt</button>
-      <button class="btn-block btn-secondary mb-2" data-action="copy">📋 Salin Kode</button>
-      <button class="btn-block btn-secondary mb-2" data-action="download">⬇ Download .js</button>
       <button class="btn-block btn-secondary" data-action="reset">↺ Reset Form</button>
-
-      <div class="section-divider">Cara Pakai</div>
-      <div style="font-size:12px;color:var(--text-muted);line-height:1.6">
-        <p style="margin-bottom:6px"><strong style="color:var(--accent)">Cara A (otomatis):</strong></p>
-        <p style="margin-bottom:6px">1. Isi form di kanvas.</p>
-        <p style="margin-bottom:6px">2. Klik <strong>Simpan Prompt</strong> — prompt masuk ke koleksi.</p>
-        <p style="margin-bottom:6px">3. Buat prompt lain, simpan lagi (kumpulkan beberapa).</p>
-        <p style="margin-bottom:6px">4. Klik <strong>Export</strong> di header — download <code style="background:var(--bg-input);padding:1px 4px;border-radius:3px;font-family:var(--font-mono);color:var(--accent)">prompt-catalog.js</code> baru (original + yang disimpan).</p>
-        <p style="margin-bottom:6px">5. Replace file lama dengan file baru. Selesai!</p>
-        <p style="margin:10px 0 6px"><strong style="color:var(--accent)">Cara B (manual):</strong></p>
-        <p style="margin-bottom:6px">1. Klik <strong>Salin Kode</strong>.</p>
-        <p style="margin-bottom:6px">2. Tempel ke <code style="background:var(--bg-input);padding:1px 4px;border-radius:3px;font-family:var(--font-mono);color:var(--accent)">prompt-catalog.js</code> sebelum <code style="background:var(--bg-input);padding:1px 4px;border-radius:3px;font-family:var(--font-mono);color:var(--accent)">return promptList;</code></p>
-        <p style="margin-bottom:6px">3. Refresh aplikasi.</p>
-      </div>
     `;
     sidebar.querySelectorAll('[data-mode]').forEach(btn => {
       btn.onclick = () => {
@@ -370,8 +347,6 @@ WTS.Tools.PromptCatalog.build = (function() {
       };
     });
     sidebar.querySelector('[data-action="save"]').onclick = () => this.saveCurrentPrompt();
-    sidebar.querySelector('[data-action="copy"]').onclick = () => this.copyCode();
-    sidebar.querySelector('[data-action="download"]').onclick = () => this.showExport();
     sidebar.querySelector('[data-action="reset"]').onclick = () => {
       WTS.Modal.confirm({
         title: 'Reset Form', message: 'Kosongkan semua field?', confirmText: 'Reset', danger: true,
@@ -476,7 +451,7 @@ WTS.Tools.PromptCatalog.build = (function() {
           </div>
 
           ${isStructured ? `
-            <!-- Structured mode: 7 elemen -->
+            <!-- Structured mode: 6 elemen + teks sumber -->
             <div class="cg-card">
               <div class="cg-card-title"><span class="icon">🧠</span> Isi 7 Elemen Prompt</div>
               <div class="cg-field">
@@ -502,20 +477,15 @@ WTS.Tools.PromptCatalog.build = (function() {
               <div class="cg-field">
                 <label>6. FORMAT KELUARAN (OUTPUT)</label>
                 <textarea id="cg-output">${this._esc(s.output)}</textarea>
-              </div>
-              <div class="cg-row-2">
-                <div class="cg-field">
-                  <label>7. Delimiter</label>
-                  <input type="text" id="cg-delimiter" value="${this._esc(s.delimiter)}" placeholder='"""'>
-                </div>
-                <div class="cg-field">
-                  <label>Referensi Gaya (opsional)</label>
-                  <input type="text" id="cg-reference" value="${this._esc(s.reference)}" placeholder="Contoh: gaya seperti harian Kompas">
-                </div>
+                <div class="hint">💡 Delimiter <code>"""</code> otomatis digunakan untuk memisahkan teks sumber dari instruksi (jika diisi di bawah).</div>
               </div>
               <div class="cg-field">
                 <label>Teks Sumber (opsional, akan dibungkus delimiter)</label>
                 <textarea id="cg-sourceText" placeholder="Tempel teks sumber di sini">${this._esc(s.sourceText)}</textarea>
+              </div>
+              <div class="cg-actions" style="margin-top:12px">
+                <button class="cg-btn cg-btn-primary" id="cg-copy">📋 Salin Prompt</button>
+                <button class="cg-btn cg-btn-ghost" id="cg-download">💾 Download .txt</button>
               </div>
             </div>
           ` : `
@@ -530,24 +500,13 @@ WTS.Tools.PromptCatalog.build = (function() {
             </div>
           `}
 
-          <!-- Generated code -->
-          <div class="cg-card">
-            <div class="cg-card-title"><span class="icon">⚡</span> Kode JavaScript Siap Tempel</div>
-            <div class="cg-output" id="cg-output"></div>
-            <div class="cg-actions">
-              <button class="cg-btn cg-btn-primary" id="cg-copy">📋 Salin Kode</button>
-              <button class="cg-btn cg-btn-ghost" id="cg-download">💾 Download .js</button>
-              <button class="cg-btn cg-btn-ghost" id="cg-preview-prompt">👁️ Preview Prompt Final</button>
-            </div>
-          </div>
-
         </div>
       </div>
     `;
 
     // Bind events
     const ids = isStructured
-      ? ['title','source','cat','subcat','mode','role','task','context','constraints','negative','output','delimiter','reference','sourceText']
+      ? ['title','source','cat','subcat','mode','role','task','context','constraints','negative','output','sourceText']
       : ['title','source','cat','subcat','mode','prompt'];
     ids.forEach(id => {
       const el = document.getElementById('cg-' + id);
@@ -558,36 +517,37 @@ WTS.Tools.PromptCatalog.build = (function() {
           if (id === 'mode') {
             this.renderSidebar();
             this.renderCanvas();
-          } else {
-            this.updateOutput();
           }
         };
         el.addEventListener('input', handler);
         el.addEventListener('change', handler);
       }
     });
-    document.getElementById('cg-copy').onclick = () => this.copyCode();
-    document.getElementById('cg-download').onclick = () => this.showExport();
-    document.getElementById('cg-preview-prompt').onclick = () => this.previewPrompt();
-
-    this.updateOutput();
+    // Bind copy/download buttons (structured mode only)
+    const copyBtn = document.getElementById('cg-copy');
+    const dlBtn = document.getElementById('cg-download');
+    if (copyBtn) copyBtn.onclick = () => this.copyPrompt();
+    if (dlBtn) dlBtn.onclick = () => this.downloadPrompt();
   },
 
-  updateOutput() {
-    const code = this.generateCode();
-    let html = this._esc(code);
-    // Simple syntax highlight
-    html = html
-      .replace(/(\/\/[^\n]*)/g, '<span class="com">$1</span>')
-      .replace(/(&quot;[^&]*?&quot;|&#39;[^&]*?&#39;)/g, '<span class="str">$1</span>')
-      .replace(/\b(promptList|push|structured|WTS|Tools|PromptCatalog|return|function|const|var|let)\b/g, '<span class="kw">$1</span>');
-    const out = document.getElementById('cg-output');
-    if (out) out.innerHTML = html;
+  /* ============================================
+     Copy prompt final (untuk structured mode)
+     ============================================ */
+  copyPrompt() {
+    const s = this.state;
+    const promptText = s.mode === 'structured' ? this.buildStructuredPrompt() : s.prompt;
+    this.copyText(promptText, 'Prompt tersalin! Tempel ke ChatGPT/Gemini/Claude.');
   },
 
-  copyCode() {
-    const code = this.generateCode();
-    this.copyText(code, 'Kode tersalin! Tempel ke prompt-catalog.js');
+  /* ============================================
+     Download prompt final sebagai .txt
+     ============================================ */
+  downloadPrompt() {
+    const s = this.state;
+    const promptText = s.mode === 'structured' ? this.buildStructuredPrompt() : s.prompt;
+    const title = (s.title || 'prompt').replace(/[^\w\d\-_\. ]/g, '_').substring(0, 60);
+    WTS.Exporter.downloadText(promptText, title + '.txt', 'text/plain');
+    WTS.Notify.success('Prompt diunduh sebagai ' + title + '.txt');
   },
 
   /* ============================================
@@ -632,7 +592,6 @@ WTS.Tools.PromptCatalog.build = (function() {
         negative: s.negative,
         output: s.output,
         sourceText: s.sourceText,
-        reference: s.reference,
       };
     }
 

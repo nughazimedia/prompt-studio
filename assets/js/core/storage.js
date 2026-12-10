@@ -5,7 +5,7 @@
 // Global namespace
 window.WTS = window.WTS || {};
 
-WTS.version = '3.4.0';
+WTS.version = '3.5.0';
 WTS.state = {};
 WTS.tools = {};
 WTS.currentTool = null;

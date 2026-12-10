@@ -91,13 +91,12 @@ WTS.App = {
     WTS.Notify.init();
     WTS.Modal.init();
     WTS.Loading.init();
-    WTS.GitHubPublisher.init();
     WTS.SavedPrompts.init();
 
     this.cacheElements();
     this.bindHeader();
     this.bindFooter();
-    this.bindCanvas();
+    this.initMarquee();
     this.buildToolsDropdown();
     this.bindKeyboard();
 
@@ -117,12 +116,6 @@ WTS.App = {
       undoBtn: document.querySelector('[data-action="undo"]'),
       redoBtn: document.querySelector('[data-action="redo"]'),
       resetBtn: document.querySelector('[data-action="reset"]'),
-      zoomInBtn: document.querySelector('[data-canvas="zoom-in"]'),
-      zoomOutBtn: document.querySelector('[data-canvas="zoom-out"]'),
-      fitBtn: document.querySelector('[data-canvas="fit"]'),
-      fullscreenBtn: document.querySelector('[data-canvas="fullscreen"]'),
-      gridBtn: document.querySelector('[data-canvas="grid"]'),
-      zoomDisplay: document.querySelector('.zoom-display'),
     };
   },
 
@@ -195,11 +188,6 @@ WTS.App = {
       WTS.Router.switchTool('code-generator', false);
     });
 
-    // GitHub publish (header)
-    document.querySelector('[data-action="github-publish"]')?.addEventListener('click', () => {
-      WTS.GitHubPublisher.show();
-    });
-
     // Save prompt (header) - tampilkan list prompt tersimpan
     document.querySelector('[data-action="save-prompt"]')?.addEventListener('click', () => {
       WTS.SavedPrompts.showList();
@@ -227,11 +215,7 @@ WTS.App = {
       el.onclick = (e) => {
         e.preventDefault();
         const action = el.dataset.action;
-        if (action === 'github-publish') {
-          WTS.GitHubPublisher.show();
-        } else if (action === 'download-zip') {
-          WTS.GitHubPublisher.downloadZip();
-        } else if (action === 'code-generator') {
+        if (action === 'code-generator') {
           WTS.Router.switchTool('code-generator', false);
         } else if (action === 'save-prompt') {
           WTS.SavedPrompts.showList();
@@ -244,12 +228,41 @@ WTS.App = {
     });
   },
 
-  bindCanvas() {
-    this.el.zoomInBtn?.addEventListener('click', () => this.setZoom(this.zoom + 0.1));
-    this.el.zoomOutBtn?.addEventListener('click', () => this.setZoom(this.zoom - 0.1));
-    this.el.fitBtn?.addEventListener('click', () => this.fitToScreen());
-    this.el.fullscreenBtn?.addEventListener('click', () => this.toggleFullscreen());
-    this.el.gridBtn?.addEventListener('click', () => this.toggleGrid());
+  /* ============================================
+     MARQUEE GREETING (dinamis sesuai waktu)
+     ============================================ */
+  initMarquee() {
+    const el = document.getElementById('marquee-greeting');
+    if (!el) return;
+    this.renderMarquee();
+    // Update every minute
+    this._marqueeInterval = setInterval(() => this.renderMarquee(), 60000);
+  },
+
+  renderMarquee() {
+    const el = document.getElementById('marquee-greeting');
+    if (!el) return;
+    const now = new Date();
+    const h = now.getHours();
+    let greeting, icon;
+    if (h < 5) { greeting = 'Selamat malam'; icon = '🌙'; }
+    else if (h < 11) { greeting = 'Selamat pagi'; icon = '☀️'; }
+    else if (h < 15) { greeting = 'Selamat siang'; icon = '🌞'; }
+    else if (h < 18) { greeting = 'Selamat sore'; icon = '🌤️'; }
+    else if (h < 22) { greeting = 'Selamat malam'; icon = '🌆'; }
+    else { greeting = 'Selamat malam'; icon = '🌙'; }
+    const time = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    const date = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    el.innerHTML = `
+      <div class="marquee-track">
+        <span class="greeting-icon">${icon}</span> ${greeting}, Selamat datang di PROMPT STUDIO!
+        <span class="greeting-icon">•</span> Waktu sekarang: <span class="greeting-time">${time}</span> WIB
+        <span class="greeting-icon">•</span> ${date}
+        <span class="greeting-icon">•</span> Buat prompt AI profesional dengan format 7-elemen terstruktur
+        <span class="greeting-icon">•</span> 670+ prompt siap pakai dalam 10 kategori
+        <span class="greeting-icon">•</span> Selamat berkarya!
+      </div>
+    `;
   },
 
   bindKeyboard() {
@@ -261,9 +274,6 @@ WTS.App = {
         e.preventDefault(); WTS.History.undo();
       } else if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.key === 'z' && e.shiftKey))) {
         e.preventDefault(); WTS.History.redo();
-      } else if ((e.ctrlKey || e.metaKey) && e.key === 'g') {
-        e.preventDefault();
-        WTS.GitHubPublisher.show();
       }
     });
   },
@@ -345,47 +355,6 @@ WTS.App = {
     } catch(e) {
       // Catalog not yet loaded
     }
-  },
-
-  setZoom(z) {
-    this.zoom = Math.max(0.1, Math.min(4, z));
-    const stage = document.querySelector('.canvas-stage');
-    if (stage) {
-      stage.style.transform = `scale(${this.zoom})`;
-    }
-    if (this.el.zoomDisplay) {
-      this.el.zoomDisplay.textContent = Math.round(this.zoom * 100) + '%';
-    }
-  },
-
-  fitToScreen() {
-    const container = document.querySelector('.canvas-container');
-    const stage = document.querySelector('.canvas-stage');
-    if (!container || !stage) return;
-    const cw = container.clientWidth - 48;
-    const ch = container.clientHeight - 48;
-    const sw = stage.offsetWidth;
-    const sh = stage.offsetHeight;
-    if (sw === 0 || sh === 0) return;
-    const scale = Math.min(cw / sw, ch / sh, 1);
-    this.setZoom(scale);
-  },
-
-  toggleFullscreen() {
-    const canvasArea = document.querySelector('.app-canvas-area');
-    if (!document.fullscreenElement) {
-      canvasArea.requestFullscreen?.().then(() => {
-        WTS.Notify.info('Mode layar penuh (Esc untuk keluar)');
-      }).catch(() => WTS.Notify.error('Browser tidak mendukung fullscreen'));
-    } else {
-      document.exitFullscreen?.();
-    }
-  },
-
-  toggleGrid() {
-    this.gridOn = !this.gridOn;
-    document.querySelector('.canvas-stage')?.classList.toggle('grid-on', this.gridOn);
-    this.el.gridBtn?.style.setProperty('color', this.gridOn ? 'var(--accent)' : '');
   },
 
   updateHistoryButtons() {

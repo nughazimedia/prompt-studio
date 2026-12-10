@@ -124,7 +124,7 @@ WTS.CatalogExporter = {
       ${JSON.stringify(sf.negative || '')},
       ${JSON.stringify(sf.output || '')},
       ${JSON.stringify(sf.sourceText || '')},
-      ${JSON.stringify(sf.reference || '')}
+      ''  // reference (deprecated, delimiter otomatis)
     ),
     source: ${JSON.stringify(p.source || 'Custom')},
   });`;
@@ -347,7 +347,7 @@ ${items}
         ${JSON.stringify(sf.negative || '')},
         ${JSON.stringify(sf.output || '')},
         ${JSON.stringify(sf.sourceText || '')},
-        ${JSON.stringify(sf.reference || '')}
+        ''  // reference (deprecated, delimiter otomatis)
       ),
       source: ${JSON.stringify(p.source || 'Custom')},
     }`;

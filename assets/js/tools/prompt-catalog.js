@@ -537,34 +537,15 @@ WTS.Tools.PromptCatalog = {
   renderSidebar() {
     const sidebar = document.querySelector('.sidebar-content');
     if (!sidebar) return;
-    const all = this.build();
     const curCat = this.state.cat;
-    // For 'fav' view, use a custom info object since 'fav' is not in CATEGORIES
-    const curCatInfo = curCat === 'fav'
-      ? { icon: '❤️', name: 'Favorit' }
-      : this.CATEGORIES.find(c => c.id === curCat);
     const subcats = this.getSubcats(curCat);
-    // For 'fav', count = number of favorited prompts
     const totalInCat = curCat === 'fav'
-      ? all.filter(p => this.favs.has(p.id)).length
+      ? this.build().filter(p => this.favs.has(p.id)).length
       : this.byCategory(curCat).length;
 
     sidebar.innerHTML = `
-      <div class="section-divider">${curCatInfo?.icon || ''} ${curCatInfo?.name || 'Catalog'}</div>
-      <div style="padding:12px;background:var(--bg-input);border-radius:var(--radius);font-size:13px;line-height:1.6;color:var(--text-secondary)">
-        ${curCat === 'fav'
-          ? `<strong style="color:var(--accent)">${totalInCat} prompt favorit</strong> tersimpan di browser. Total ${all.length} prompt di seluruh katalog.`
-          : `<strong style="color:var(--accent)">${totalInCat} prompt</strong> di kategori ${curCatInfo?.name}. Total ${all.length} prompt di seluruh katalog.`
-        }
-      </div>
-
-      <div class="text-stats" style="grid-template-columns:1fr 1fr;margin-top:12px">
-        <div class="stat-card"><div class="label">${curCat === 'fav' ? 'Favorit' : 'Prompt Kategori'}</div><div class="value">${totalInCat}</div></div>
-        <div class="stat-card"><div class="label">Sub-kategori</div><div class="value">${subcats.length}</div></div>
-      </div>
-
       <div class="section-divider">Filter Sub-kategori</div>
-      <div id="pc-cat-list" style="display:flex;flex-direction:column;gap:4px;max-height:280px;overflow-y:auto">
+      <div id="pc-cat-list" style="display:flex;flex-direction:column;gap:4px">
         <div class="element-list-item ${this.state.subcat === 'all' || !this.state.subcat ? 'selected' : ''}" data-subcat="all" style="cursor:pointer">
           <span class="name">📋 Semua Sub-kategori</span>
           <span class="tool-badge">${totalInCat}</span>
@@ -582,14 +563,6 @@ WTS.Tools.PromptCatalog = {
       <button class="btn-block btn-secondary mb-2" data-action="show-fav">❤️ Lihat Favorit (${this.favs.size})</button>
       <button class="btn-block btn-secondary mb-2" data-action="show-deleted" style="${this.deleted.size > 0 ? 'color:var(--danger);border-color:var(--danger)' : ''}">🗑 Lihat Dihapus (${this.deleted.size})</button>
       <button class="btn-block btn-secondary" data-action="show-all">📋 Tampilkan Semua</button>
-
-      <div class="section-divider">Tips</div>
-      <div style="font-size:12px;color:var(--text-muted);line-height:1.6">
-        <p style="margin-bottom:6px">• Klik kartu untuk <strong style="color:var(--accent)">Edit & Salin</strong>.</p>
-        <p style="margin-bottom:6px">• Prompt baru sudah format 7-elemen (Role/Task/Context/dst).</p>
-        <p style="margin-bottom:6px">• Tekan ❤️ untuk simpan favorit (tersimpan di browser).</p>
-        <p>• Tempel ke ChatGPT, Gemini, Claude, atau AI lainnya.</p>
-      </div>
     `;
 
     sidebar.querySelectorAll('[data-subcat]').forEach(el => {

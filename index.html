@@ -62,8 +62,7 @@
 
         <span style="width:1px;height:20px;background:var(--border);margin:0 4px"></span>
 
-        <button class="ghost-btn" data-action="code-generator" title="Code Generator - Buat kode untuk tambah prompt">⚙ <span class="label-hide">Code Gen</span></button>
-        <button class="ghost-btn" data-action="github-publish" title="Publish aplikasi ke GitHub Pages">🐙 <span class="label-hide">GitHub</span></button>
+        <button class="ghost-btn" data-action="code-generator" title="Code Generator - Buat prompt baru">⚙ <span class="label-hide">Code Generator</span></button>
         <button class="ghost-btn" data-action="save-prompt" title="Simpan prompt yang dibuat di Code Generator" id="save-prompt-btn">💾 <span class="label-hide">Simpan</span> <span class="btn-badge" id="saved-count" style="display:none">0</span></button>
         <button class="primary-btn" data-action="export-catalog" title="Download prompt-catalog.js baru (semua prompt + yang disimpan)">📤 <span class="label-hide">Export</span></button>
         <button class="icon-btn" data-action="donate" title="Dukung pengembangan via donasi" style="color:#f59e0b">❤</button>
@@ -79,12 +78,7 @@
         <div class="canvas-toolbar">
           <div class="tool-name"></div>
           <div class="divider"></div>
-          <button class="icon-btn" data-canvas="zoom-out" title="Zoom Out">−</button>
-          <span class="zoom-display">100%</span>
-          <button class="icon-btn" data-canvas="zoom-in" title="Zoom In">+</button>
-          <button class="icon-btn" data-canvas="fit" title="Fit to Screen">⤢</button>
-          <button class="icon-btn" data-canvas="grid" title="Toggle Grid">▦</button>
-          <button class="icon-btn" data-canvas="fullscreen" title="Fullscreen">⛶</button>
+          <div class="marquee-greeting" id="marquee-greeting"></div>
         </div>
         <div class="canvas-container"></div>
       </div>
@@ -105,11 +99,7 @@
         <span class="footer-logo">P</span>
         <span class="footer-text">© 2026 <strong>PROMPT STUDIO</strong></span>
         <span class="footer-sep">·</span>
-        <span class="footer-version">v3.4.0</span>
-        <span class="footer-sep">·</span>
-        <a class="footer-link" data-action="github-publish" title="Publish ke GitHub Pages">🐙 Publish ke GitHub</a>
-        <span class="footer-sep">·</span>
-        <a class="footer-link" data-action="download-zip" title="Download ZIP siap GitHub">📦 Download ZIP</a>
+        <span class="footer-version">v3.5.0</span>
         <span class="footer-sep">·</span>
         <a class="footer-link" data-action="donate" title="Dukung pengembangan">❤ Donasi</a>
       </div>
@@ -117,8 +107,6 @@
         <span class="footer-meta" id="footer-prompt-count">📋 0 prompt</span>
         <span class="footer-sep">·</span>
         <span class="footer-meta" id="footer-cat-count">📂 0 kategori</span>
-        <span class="footer-sep">·</span>
-        <a class="footer-link" href="https://pages.github.com" target="_blank" rel="noopener" title="GitHub Pages">🌐 GitHub Pages</a>
       </div>
     </footer>
   </div>
@@ -145,8 +133,6 @@
   <script src="assets/js/tools/prompt-builder.js"></script>
   <!-- New: Code Generator (generate kode JS untuk tambah prompt manual) -->
   <script src="assets/js/tools/code-generator.js"></script>
-  <!-- New: GitHub Publisher -->
-  <script src="assets/js/core/github.js"></script>
 
   <script>
     // Mobile sidebar toggle - show on small screens
