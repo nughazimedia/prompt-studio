@@ -66,14 +66,13 @@ WTS.CatalogExporter = {
       let newContent;
       if (saved.length === 0 && deletedPromptsInfo.length === 0) {
         newContent = original;
-        WTS.Notify.info('Tidak ada prompt tersimpan/dihapus. File original diunduh apa adanya.');
+        WTS.Notify.info('Tidak ada perubahan. File original diunduh apa adanya.');
       } else {
+        newContent = original;
         // Step 1: Inject saved prompts before "return promptList;" in _newPrompts()
         if (saved.length > 0) {
           const savedCode = this._buildSavedPromptsCode(saved);
-          newContent = this._injectBeforeReturn(original, savedCode);
-        } else {
-          newContent = original;
+          newContent = this._injectBeforeReturn(newContent, savedCode);
         }
         // Step 2: Inject deletion filter after ID assignment in build()
         if (deletedPromptsInfo.length > 0) {
@@ -93,7 +92,7 @@ WTS.CatalogExporter = {
 
       if (saved.length > 0 || deletedPromptsInfo.length > 0) {
         const parts = [];
-        if (saved.length > 0) parts.push(`${saved.length} prompt baru ditambahkan`);
+        if (saved.length > 0) parts.push(`${saved.length} prompt baru`);
         if (deletedPromptsInfo.length > 0) parts.push(`${deletedPromptsInfo.length} prompt dihapus`);
         WTS.Notify.success(parts.join(' + ') + '. File diunduh!');
       }
@@ -278,14 +277,57 @@ ${items}
      EXPORT FROM MEMORY (fallback)
      Generate file prompt-catalog.js baru dari data
      yang sudah ter-load di WTS.Tools.PromptCatalog.
-     Hasilnya: file lengkap & berfungsi, tapi struktur
-     berbeda dari file original (hanya data prompt).
+
+     IMPORTANT (Bug fix untuk "Buka file original untuk UI lengkap"):
+     Fallback ini sekarang men-serialisasi SELURUH method UI
+     (renderSidebar, renderCanvas, openModal, showDeleted, dll.)
+     dari module PromptCatalog yang sedang aktif lewat
+     Function.prototype.toString(). Hasilnya: file export
+     yang berfungsi penuh, BUKAN stub yang hanya menampilkan
+     "xx prompt / Buka file original".
+
+     Guard: jika module aktif sendiri adalah stub (mis. hasil
+     export sebelumnya yang menggantikan file asli), kita tolak
+     export agar tidak membuat file yang semakin buruk.
      ============================================ */
   async _exportFromMemory() {
     const saved = WTS.SavedPrompts.list();
     WTS.Loading.show('Generate dari memory...');
 
     try {
+      // Guard: cek apakah module aktif adalah stub hasil export lama.
+      // Stub ditandai dengan renderCanvas yang body-nya hanya menulis
+      // "Buka file original untuk UI lengkap."
+      const cur = WTS.Tools.PromptCatalog;
+      const renderCanvasSrc = cur && cur.renderCanvas ? cur.renderCanvas.toString() : '';
+      const isStub = /Buka file original untuk UI lengkap/.test(renderCanvasSrc);
+      if (isStub) {
+        WTS.Loading.hide();
+        WTS.Modal.open({
+          title: '⚠️ Tidak bisa Export dari Memory',
+          body: (() => {
+            const d = document.createElement('div');
+            d.style.fontSize = '13px';
+            d.style.lineHeight = '1.6';
+            d.style.color = 'var(--text-secondary)';
+            d.innerHTML = `
+              <div style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.3);border-radius:8px;padding:12px 14px;margin-bottom:14px;color:#fca5a5">
+                <strong>File prompt-catalog.js yang aktif sudah versi stub.</strong><br>
+                Ini biasanya terjadi karena file asli sudah diganti dengan hasil Export dari memory sebelumnya. Export lagi dari memory hanya akan menghasilkan file yang sama (UI minimal). Jangan lanjutkan.
+              </div>
+              <p style="margin-bottom:10px"><strong style="color:var(--accent)">Solusi:</strong></p>
+              <ol style="padding-left:20px;margin-bottom:12px">
+                <li style="margin-bottom:6px"><strong>Restore file original</strong> prompt-catalog.js dari paket distribusi (webtools-studio-v3.x), lalu reload aplikasi.</li>
+                <li style="margin-bottom:6px"><strong>Jalankan via HTTP server</strong> (mis. <code style="background:var(--bg-input);padding:1px 4px;border-radius:3px;color:var(--accent)">python3 -m http.server 3000</code>) dan buka <code style="background:var(--bg-input);padding:1px 4px;border-radius:3px;color:var(--accent)">http://localhost:3000</code>, lalu klik Export lagi. Dengan HTTP, file asli bisa di-fetch sehingga export mempertahankan UI lengkap.</li>
+              </ol>
+            `;
+            return d;
+          })(),
+          size: 'large',
+        });
+        return;
+      }
+
       // Ambil semua prompt dari catalog yang sudah ter-load
       const allPrompts = WTS.Tools.PromptCatalog.build();
 
@@ -299,7 +341,7 @@ ${items}
       // Gabungkan
       const finalPrompts = [...allPrompts, ...newPrompts];
 
-      // Build kode JS lengkap
+      // Build kode JS lengkap (UI penuh, kategori default only)
       const code = this._buildFullCatalogFile(finalPrompts, newPrompts.length);
 
       // Download
@@ -317,18 +359,18 @@ ${items}
 
   /* ============================================
      Build full prompt-catalog.js file dari array prompt
-     Struktur: module WTS.Tools.PromptCatalog dengan
-     method build() yang return array prompt.
-     ============================================ */
-  _buildFullCatalogFile(prompts, newCount) {
-    // Group by category for organization
-    const byCat = {};
-    prompts.forEach(p => {
-      const cat = p.cat || 'semua';
-      if (!byCat[cat]) byCat[cat] = [];
-      byCat[cat].push(p);
-    });
+     ============================================
+     Bug fix: dulu method UI (renderSidebar, renderCanvas,
+     openModal, showDeleted, dll.) diisi stub yang menampilkan
+     "Buka file original untuk UI lengkap." sehingga file export
+     tidak berfungsi penuh (Bug "kategori custom tampil kosong"
+     & "96 prompt / Buka file original").
 
+     Sekarang kita men-serialisasi method UI dari module
+     PromptCatalog yang sedang aktif lewat Function.prototype.toString(),
+     sehingga file export mempertahankan UI lengkap.
+  */
+  _buildFullCatalogFile(prompts, newCount) {
     // Build prompt entries
     const promptEntries = prompts.map((p, i) => {
       // Untuk structured prompts dengan structuredFields, gunakan helper structured()
@@ -362,6 +404,62 @@ ${items}
       source: ${JSON.stringify(p.source || 'Custom')},
     }`;
     }).join(',\n');
+
+    // === Serialisasi method UI dari module aktif ===
+    // Ambil setiap method lewat .toString() agar kode asli (lengkap) ikut ke file export.
+    const P = WTS.Tools.PromptCatalog;
+    // 'init' & 'build' ditulis manual di bawah (init memulihkan favs/deleted; build
+    // return data serialized) — jadi tidak ikut diserialisasi di sini.
+    // '_phAll' & '_phTest' adalah RegExp (ditulis manual di bawah juga).
+    const methodNames = [
+      'mount','unmount','captureState','restoreState','reset','showExport',
+      '_load','_save','_esc',
+      'byCategory','visibleItems','getSubcats',
+      'renderSidebar','renderCanvas','cardHtml','bindCanvasEvents','openModal',
+      'updatePreview','closeModal','deletePrompt','restorePrompt','showDeleted',
+      'copyText','setGlobalSearch'
+    ];
+    const methodParts = [];
+    methodNames.forEach(name => {
+      const fn = P[name];
+      if (typeof fn !== 'function') return;
+      const src = fn.toString();
+      // fn.toString() bisa berbentuk:
+      //   "name(params) { body }"     (method shorthand — sudah ada nama, PAKAI APA ADANYA)
+      //   "function [name](p) { b }"  (function expression — strip prefix "function[ name]")
+      //   "(params) => { body }"      (anonymous arrow)
+      //   "name(params) => { body }"  (named arrow — jarang di method shorthand)
+      let out = null;
+      // 1) Method shorthand: "name(params) { body }"  (dengan nama yang cocok)
+      let m = src.match(/^[A-Za-z_$][\w$]*\s*\(([^)]*)\)\s*\{([\s\S]*)\}$/);
+      if (m && src.indexOf(name + '(') === 0) {
+        out = src; // sudah bentuk method literal yang valid
+      }
+      if (!out) {
+        // 2) Function expression: "function [name](params) { body }"
+        m = src.match(/^function\s*(?:[A-Za-z_$][\w$]*)?\s*\(([^)]*)\)\s*\{([\s\S]*)\}$/);
+        if (m) out = `  ${name}(${m[1].trim()}) {${m[2]}}`;
+      }
+      if (!out) {
+        // 3) Arrow anonymous: "(params) => { body }"
+        m = src.match(/^\(([^)]*)\)\s*=>\s*\{([\s\S]*)\}$/);
+        if (m) out = `  ${name}(${m[1].trim()}) {${m[2]}}`;
+      }
+      if (!out) {
+        // 4) Arrow named: "name(params) => { body }"
+        m = src.match(/^[A-Za-z_$][\w$]*\s*\(([^)]*)\)\s*=>\s*\{([\s\S]*)\}$/);
+        if (m) out = `  ${name}(${m[1].trim()}) {${m[2]}}`;
+      }
+      if (!out) {
+        // 5) Fallback terakhir: assign function expression ke key.
+        out = `  ${name}: ${src}`;
+      }
+      methodParts.push(out);
+    });
+
+    // RegExp properties ditulis manual (toString RegExp menghasilkan /.../ yang valid di literal object)
+    const phAllSrc = P._phAll ? P._phAll.toString() : '/\\[([^\\]\\n]+)\\]/g';
+    const phTestSrc = P._phTest ? P._phTest.toString() : '/\\[[^\\]\\n]+\\]/';
 
     return `/* ============================================
    PROMPT STUDIO - Unified Prompt Catalog
@@ -410,6 +508,7 @@ function structured(role, task, context, constraints, negative, output, source, 
 }
 
 WTS.Tools.PromptCatalog = {
+  // 10 kategori flat + kategori custom user
   CATEGORIES: [
     { id: 'video',      icon: '🎬', name: 'Video' },
     { id: 'gambar',     icon: '🖼️', name: 'Gambar' },
@@ -423,131 +522,48 @@ WTS.Tools.PromptCatalog = {
     { id: 'semua',      icon: '📚', name: 'Semua Prompt' },
   ],
 
+  // Cache & state (dipulihkan ke default; user data di localStorage di-load saat init)
   _cache: null,
-  state: { cat: 'semua', q: '', favs: new Set() },
+  state: { cat: 'semua', subcat: 'all', q: '', favs: new Set() },
+  deleted: new Set(),
 
+  // RegExp placeholders
+  _phAll: ${phAllSrc},
+  _phTest: ${phTestSrc},
+
+${methodParts.join(',\n\n')},
+
+  /* ============================================
+     INIT — pulihkan favs & deleted dari localStorage
+     ============================================ */
   init() {
     this.favs = new Set(this._load('cat_favs', []));
+    this.deleted = new Set(this._load('cat_deleted', []));
   },
-  mount() {
-    this.init();
-    this.renderSidebar();
-    this.renderCanvas();
-  },
-  unmount() {
-    const c = document.querySelector('.canvas-container');
-    if (c) { c.style.alignItems=''; c.style.justifyContent=''; c.style.padding=''; c.style.overflowY=''; c.style.display=''; }
-    this.closeModal();
-  },
-  captureState() { return { cat: this.state.cat, subcat: this.state.subcat, q: this.state.q }; },
-  restoreState(s) {
-    if (s) {
-      this.state = Object.assign(this.state, s);
-      this.renderSidebar();
-      this.renderCanvas();
-    }
-  },
-  reset() {
-    this.state.cat = 'semua';
-    this.state.subcat = 'all';
-    this.state.q = '';
-    this.renderSidebar();
-    this.renderCanvas();
-  },
-  showExport() {
-    WTS.Notify.info('Gunakan tombol Salin pada setiap prompt untuk menyalin');
-  },
-  _load(k, d) {
-    try { const v = localStorage.getItem('wts:' + k); return v === null ? d : JSON.parse(v); }
-    catch(e) { return d; }
-  },
-  _save(k, v) {
-    try { localStorage.setItem('wts:' + k, JSON.stringify(v)); } catch(e) {}
-  },
-  _esc(s) {
-    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  },
-  _phAll: /\\[([^\\]\\n]+)\\]/g,
-  _phTest: /\\[[^\\]\\n]+\\]/,
 
+  /* ============================================
+     BUILD OVERRIDE — return prompts ter-serialisasi
+     (menggantikan build() asli yang membaca file2 lain)
+     ============================================ */
   build() {
     if (this._cache) return this._cache;
     this._cache = [
 ${promptEntries}
     ];
+    // Filter out deleted prompts (dipulihkan dari localStorage saat init)
+    if (this.deleted && this.deleted.size > 0) {
+      this._cache = this._cache.filter(p => !this.deleted.has(p.id));
+    }
     return this._cache;
   },
 
-  byCategory(catId) {
-    const all = this.build();
-    if (catId === 'semua') return all;
-    return all.filter(p => p.cat === catId);
-  },
-
-  visibleItems() {
-    let items;
-    if (this.state.cat === 'fav') {
-      items = this.build().filter(p => this.favs.has(p.id));
-    } else {
-      items = this.byCategory(this.state.cat);
-    }
-    if (this.state.subcat && this.state.subcat !== 'all') {
-      items = items.filter(p => p.subcat === this.state.subcat);
-    }
-    const q = this.state.q.trim().toLowerCase();
-    if (q) {
-      items = items.filter(p => (p.t + ' ' + p.p + ' ' + p.subcat + ' ' + p.cat).toLowerCase().includes(q));
-    }
-    return items;
-  },
-
-  getSubcats(catId) {
-    let items;
-    if (catId === 'fav') {
-      items = this.build().filter(p => this.favs.has(p.id));
-    } else {
-      items = this.byCategory(catId);
-    }
-    const map = new Map();
-    items.forEach(p => {
-      if (!map.has(p.subcat)) map.set(p.subcat, []);
-      map.get(p.subcat).push(p);
-    });
-    return Array.from(map.entries()).map(([name, items]) => ({ name, count: items.length }));
-  },
-
-  renderSidebar() {
-    /* Render sidebar di sini - lihat file original untuk implementasi */
-    const sidebar = document.querySelector('.sidebar-content');
-    if (!sidebar) return;
-    const all = this.build();
-    const curCat = this.state.cat;
-    const curCatInfo = curCat === 'fav' ? { icon: '❤️', name: 'Favorit' } : this.CATEGORIES.find(c => c.id === curCat);
-    const subcats = this.getSubcats(curCat);
-    const totalInCat = curCat === 'fav' ? all.filter(p => this.favs.has(p.id)).length : this.byCategory(curCat).length;
-    sidebar.innerHTML = '<div class="section-divider">' + (curCatInfo?.icon || '') + ' ' + (curCatInfo?.name || 'Catalog') + '</div>' +
-      '<div style="padding:12px;background:var(--bg-input);border-radius:var(--radius);font-size:13px;line-height:1.6;color:var(--text-secondary)"><strong style="color:var(--accent)">' + totalInCat + ' prompt</strong></div>';
-  },
-
-  renderCanvas() {
-    /* Render canvas - lihat file original untuk implementasi lengkap */
-    const container = document.querySelector('.canvas-container');
-    if (!container) return;
-    container.style.alignItems = 'flex-start';
-    container.style.justifyContent = 'flex-start';
-    container.style.padding = '0';
-    container.style.overflowY = 'auto';
-    container.style.display = 'block';
-    const items = this.visibleItems();
-    container.innerHTML = '<div style="padding:20px"><h2>' + items.length + ' prompt</h2><p>Buka file original untuk UI lengkap.</p></div>';
-  },
-
-  closeModal() {},
-  copyText(text, msg) {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(text).then(() => WTS.Notify.success(msg || 'Tersalin!'));
-    }
-  },
+  /* ============================================
+     _newPrompts — tidak diperlukan lagi di file
+     hasil export karena build() sudah return data
+     final. Pertahankan stub kosong agar method lain
+     yang memanggilnya tidak error.
+     ============================================ */
+  _newPrompts() { return []; },
 };
 
 console.log('PromptCatalog (generated) loaded -', WTS.Tools.PromptCatalog.build().length, 'prompts');

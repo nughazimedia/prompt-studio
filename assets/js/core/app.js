@@ -93,6 +93,9 @@ WTS.App = {
     WTS.Loading.init();
     WTS.SavedPrompts.init();
 
+    // Refresh categories (load custom dari localStorage)
+    WTS.Registry.refreshCategories();
+
     this.cacheElements();
     this.bindHeader();
     this.bindFooter();

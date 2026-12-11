@@ -535,9 +535,10 @@ button { cursor: pointer; background: none; border: none; }
 
 .canvas-container {
   flex: 1;
-  overflow: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   padding: 24px;
   position: relative;
@@ -548,6 +549,10 @@ button { cursor: pointer; background: none; border: none; }
     linear-gradient(-45deg, transparent 75%, #1a1a1f 75%);
   background-size: 20px 20px;
   background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+}
+.canvas-container > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .canvas-stage {
@@ -625,7 +630,14 @@ button { cursor: pointer; background: none; border: none; }
 .sidebar-content {
   flex: 1;
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+.sidebar-content > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* Form Elements */
@@ -908,6 +920,29 @@ input[type="checkbox"] {
   padding: 12px 20px;
   border-top: 1px solid var(--border);
   display: flex; justify-content: flex-end; gap: 8px;
+  align-items: center;
+}
+/* Konsistensi tombol di modal-footer: padding & radius sama */
+.modal-footer .ghost-btn,
+.modal-footer .primary-btn,
+.modal-footer .btn-danger {
+  padding: 8px 18px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 13px;
+  min-width: 90px;
+  justify-content: center;
+  cursor: pointer;
+}
+.modal-footer .btn-danger {
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid var(--danger);
+  transition: var(--transition);
+}
+.modal-footer .btn-danger:hover {
+  background: var(--danger);
+  color: #fff;
 }
 
 /* ============================================

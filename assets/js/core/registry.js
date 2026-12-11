@@ -1,13 +1,12 @@
 /* ============================================
-   PROMPT STUDIO - Tool Registry (v3.1)
-   10 kategori flat baru berdasarkan klasifikasi prompt:
-   Video, Gambar, Pendidikan, Sosial Media, Bisnis,
-   Penulisan, Kreatif, Teknologi, Prompt Builder, Semua
+   PROMPT STUDIO - Tool Registry (v3.6)
+   Default categories only (custom categories disabled).
    ============================================ */
 
 WTS.Registry = {
   tools: {},
-  categories: [
+  // Default categories (tidak ada kategori custom lagi)
+  _defaultCategories: [
     { id: 'video',      name: 'Video',      icon: '🎬' },
     { id: 'gambar',     name: 'Gambar',     icon: '🖼️' },
     { id: 'pendidikan', name: 'Pendidikan', icon: '🎓' },
@@ -19,6 +18,7 @@ WTS.Registry = {
     { id: 'builder',    name: 'Prompt Builder', icon: '🧠' },
     { id: 'semua',      name: 'Semua Prompt', icon: '📚' },
   ],
+  categories: [],
 
   register(tool) {
     if (!tool.id) throw new Error('Tool wajib punya id');
@@ -28,18 +28,32 @@ WTS.Registry = {
   list() { return Object.values(this.tools); },
   byCategory(catId) { return this.list().filter(t => t.category === catId); },
   getCategory(id) { return this.categories.find(c => c.id === id); },
+
+  /* ============================================
+     Refresh categories: default only (custom disabled)
+     ============================================ */
+  refreshCategories() {
+    this.categories = [...this._defaultCategories];
+  },
 };
 
 /* ============================================
    HELPER: Register category tool using PromptCatalog
-   Setiap kategori = 1 entry di flat menu
    ============================================ */
 WTS.Registry.registerCatalogTool = function(id, category, name, icon) {
+  // Skip if already registered
+  if (WTS.Registry.tools[id]) return;
   WTS.Registry.register({
     id, category, name, icon, ready: true,
     init: () => WTS.Tools.PromptCatalog.init(),
     mount: () => {
+      // Reset subcat & search saat pindah kategori agar semua prompt tampil
       WTS.Tools.PromptCatalog.state.cat = category;
+      WTS.Tools.PromptCatalog.state.subcat = 'all';
+      WTS.Tools.PromptCatalog.state.q = '';
+      // Clear search input di header juga
+      const searchInput = document.getElementById('header-search-input');
+      if (searchInput) searchInput.value = '';
       WTS.Tools.PromptCatalog.mount();
     },
     unmount: () => WTS.Tools.PromptCatalog.unmount(),
@@ -53,7 +67,7 @@ WTS.Registry.registerCatalogTool = function(id, category, name, icon) {
 };
 
 /* ============================================
-   10 KATEGORI FLAT (masing-masing 1 tool, link langsung)
+   DEFAULT KATEGORI FLAT
    ============================================ */
 WTS.Registry.registerCatalogTool('cat-video',      'video',      'Video',      '🎬');
 WTS.Registry.registerCatalogTool('cat-gambar',     'gambar',     'Gambar',     '🖼️');
@@ -81,7 +95,7 @@ WTS.Registry.register({
 });
 
 /* ============================================
-   CODE GENERATOR - Generate kode JS untuk tambah prompt manual
+   CODE GENERATOR - Simple mode only
    Diakses lewat tombol header (bukan menu Tools)
    ============================================ */
 WTS.Registry.register({
@@ -102,4 +116,7 @@ WTS.Registry.register({
    ============================================ */
 WTS.Registry.registerCatalogTool('cat-semua', 'semua', 'Semua Prompt', '📚');
 
-console.log('WTS Registry v3.1 loaded:', Object.keys(WTS.Registry.tools).length, 'tools in', WTS.Registry.categories.length, 'flat categories');
+// Initial refresh (default categories)
+WTS.Registry.refreshCategories();
+
+console.log('WTS Registry v3.6 loaded:', Object.keys(WTS.Registry.tools).length, 'tools in', WTS.Registry.categories.length, 'categories');

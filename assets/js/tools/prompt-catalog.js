@@ -47,6 +47,9 @@ WTS.Tools.PromptCatalog = {
   unmount() {
     const c = document.querySelector('.canvas-container');
     if (c) { c.style.alignItems=''; c.style.justifyContent=''; c.style.padding=''; c.style.overflowY=''; c.style.display=''; }
+    // Reset sidebar styles yang di-set oleh renderSidebar (Bug fix: aksi sidebar statis)
+    const s = document.querySelector('.sidebar-content');
+    if (s) { s.style.padding=''; s.style.overflow=''; }
     this.closeModal();
   },
   captureState() {
@@ -543,26 +546,38 @@ WTS.Tools.PromptCatalog = {
       ? this.build().filter(p => this.favs.has(p.id)).length
       : this.byCategory(curCat).length;
 
+    // Bug fix: pisahkan area scroll (list sub-kategori) dari area statis (Aksi).
+    // .sidebar-content jadi flex column penuh; di dalamnya ada:
+    //   .pc-sidebar-scroll  → flex:1, overflow-y:auto (list sub-kategori)
+    //   .pc-sidebar-actions → flex-shrink:0 (tombol Aksi, tetap diam)
+    sidebar.style.padding = '0';
+    sidebar.style.overflow = 'hidden';
     sidebar.innerHTML = `
-      <div class="section-divider">Filter Sub-kategori</div>
-      <div id="pc-cat-list" style="display:flex;flex-direction:column;gap:4px">
-        <div class="element-list-item ${this.state.subcat === 'all' || !this.state.subcat ? 'selected' : ''}" data-subcat="all" style="cursor:pointer">
-          <span class="name">📋 Semua Sub-kategori</span>
-          <span class="tool-badge">${totalInCat}</span>
-        </div>
-        ${subcats.map(s => `
-          <div class="element-list-item ${this.state.subcat === s.name ? 'selected' : ''}" data-subcat="${this._esc(s.name)}" style="cursor:pointer">
-            <span class="name">${this._esc(s.name)}</span>
-            <span class="tool-badge">${s.count}</span>
+      <div class="pc-sidebar-scroll">
+        <div class="section-divider" style="margin:0;padding:14px 16px 8px">Filter Sub-kategori</div>
+        <div id="pc-cat-list" style="display:flex;flex-direction:column;gap:4px;padding:0 16px 12px">
+          <div class="element-list-item ${this.state.subcat === 'all' || !this.state.subcat ? 'selected' : ''}" data-subcat="all" style="cursor:pointer">
+            <span class="name">📋 Semua Sub-kategori</span>
+            <span class="tool-badge">${totalInCat}</span>
           </div>
-        `).join('')}
+          ${subcats.map(s => `
+            <div class="element-list-item ${this.state.subcat === s.name ? 'selected' : ''}" data-subcat="${this._esc(s.name)}" style="cursor:pointer">
+              <span class="name">${this._esc(s.name)}</span>
+              <span class="tool-badge">${s.count}</span>
+            </div>
+          `).join('')}
+        </div>
       </div>
 
-      <div class="section-divider">Aksi</div>
-      <button class="btn-block btn-secondary mb-2" data-action="random">🎲 Prompt Acak</button>
-      <button class="btn-block btn-secondary mb-2" data-action="show-fav">❤️ Lihat Favorit (${this.favs.size})</button>
-      <button class="btn-block btn-secondary mb-2" data-action="show-deleted" style="${this.deleted.size > 0 ? 'color:var(--danger);border-color:var(--danger)' : ''}">🗑 Lihat Dihapus (${this.deleted.size})</button>
-      <button class="btn-block btn-secondary" data-action="show-all">📋 Tampilkan Semua</button>
+      <div class="pc-sidebar-actions">
+        <div class="section-divider" style="margin:0;padding:6px 16px 8px">Aksi</div>
+        <div style="padding:0 16px 16px;display:flex;flex-direction:column;gap:8px">
+          <button class="btn-block btn-secondary" data-action="random">🎲 Prompt Acak</button>
+          <button class="btn-block btn-secondary" data-action="show-fav">❤️ Lihat Favorit (${this.favs.size})</button>
+          <button class="btn-block btn-secondary" data-action="show-deleted" style="${this.deleted.size > 0 ? 'color:var(--danger);border-color:var(--danger)' : ''}">🗑 Lihat Dihapus (${this.deleted.size})</button>
+          <button class="btn-block btn-secondary" data-action="show-all">📋 Tampilkan Semua</button>
+        </div>
+      </div>
     `;
 
     sidebar.querySelectorAll('[data-subcat]').forEach(el => {
@@ -623,14 +638,14 @@ WTS.Tools.PromptCatalog = {
       const style = document.createElement('style');
       style.id = 'pc-styles';
       style.textContent = `
-        .pc-root { max-width: 1200px; margin: 0 auto; padding: 20px; width: 100%; }
-        .pc-section { margin-bottom: 24px; }
-        .pc-sec-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-        .pc-sec-head h2 { font-size: 16px; font-weight: 700; }
-        .pc-sec-count { font-size: 11px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 3px 10px; border-radius: 999px; }
-        .pc-sec-line { flex: 1; height: 1px; background: var(--border); }
-        .pc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
-        .pc-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; }
+        .pc-root { max-width: 100%; margin: 0 auto; padding: 20px; width: 100%; box-sizing: border-box; overflow-x: hidden; }
+        .pc-section { margin-bottom: 24px; min-width: 0; }
+        .pc-sec-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; min-width: 0; }
+        .pc-sec-head h2 { font-size: 16px; font-weight: 700; white-space: nowrap; }
+        .pc-sec-count { font-size: 11px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+        .pc-sec-line { flex: 1; height: 1px; background: var(--border); min-width: 0; }
+        .pc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 12px; min-width: 0; }
+        .pc-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; min-width: 0; overflow: hidden; }
         .pc-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--accent); }
         .pc-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
         .pc-cat-badge { font-size: 11px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
@@ -671,6 +686,9 @@ WTS.Tools.PromptCatalog = {
         .pc-preview mark { background: var(--accent-soft); color: var(--accent); font-weight: 700; padding: 0 2px; border-radius: 2px; }
         .pc-modal-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
         @media (max-width: 768px) { .pc-grid { grid-template-columns: 1fr; } .pc-root { padding: 12px; } }
+        /* Sidebar: list scroll, Aksi statis (Bug fix: aksi sidebar tidak ikut scroll) */
+        .pc-sidebar-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+        .pc-sidebar-actions { flex: 0 0 auto; border-top: 1px solid var(--border); background: var(--bg-panel); }
       `;
       document.head.appendChild(style);
     }
@@ -679,10 +697,28 @@ WTS.Tools.PromptCatalog = {
     let html = `<div class="pc-root">`;
 
     if (items.length === 0) {
+      // Tentukan pesan empty state berdasarkan konteks
+      const isSearching = this.state.q && this.state.q.trim().length > 0;
+      const isFav = this.state.cat === 'fav';
+      let emptyTitle, emptyMsg, emptyIcon;
+      if (isFav) {
+        emptyIcon = '🤍';
+        emptyTitle = 'Belum ada favorit';
+        emptyMsg = 'Tekan ❤️ pada kartu prompt untuk menyimpannya di sini.';
+      } else if (isSearching) {
+        emptyIcon = '🔎';
+        emptyTitle = 'Belum ada prompt yang cocok';
+        emptyMsg = 'Coba kata kunci lain di kolom search di header, atau pilih kategori lain dari menu Tools.';
+      } else {
+        // Kategori tidak punya prompt (seharusnya tidak terjadi karena reset subcat)
+        emptyIcon = '📭';
+        emptyTitle = 'Belum ada prompt di kategori ini';
+        emptyMsg = 'Pilih kategori lain dari menu Tools.';
+      }
       html += `<div class="pc-empty">
-        <div class="icon">${this.state.cat === 'fav' ? '🤍' : '🔎'}</div>
-        <h3>${this.state.cat === 'fav' ? 'Belum ada favorit' : 'Belum ada prompt yang cocok'}</h3>
-        <p>${this.state.cat === 'fav' ? 'Tekan ❤️ pada kartu prompt untuk menyimpannya di sini.' : 'Coba kata kunci lain di kolom search di header, atau pilih kategori lain dari menu Tools.'}</p>
+        <div class="icon">${emptyIcon}</div>
+        <h3>${emptyTitle}</h3>
+        <p>${emptyMsg}</p>
       </div>`;
     } else {
       // Group by subcat
