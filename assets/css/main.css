@@ -178,8 +178,35 @@ button { cursor: pointer; background: none; border: none; }
   font-size: 10px;
   color: var(--text-muted);
 }
+.app-footer .footer-visitor {
+  font-family: var(--font-mono);
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 1px 6px;
+  border-radius: 8px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+.app-footer .footer-github-stars {
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+}
+.app-footer .footer-badge-img {
+  height: 16px;
+  width: auto;
+  vertical-align: middle;
+  border-radius: 3px;
+  display: block;
+}
 @media (max-width: 900px) {
   .app-footer .footer-right { display: none; }
+}
+@media (max-width: 700px) {
+  /* Sembunyikan counter & badge di layar sempit agar footer tidak crowded */
+  .app-footer .footer-stats-sep,
+  .app-footer .footer-visitor,
+  .app-footer .footer-github-stars { display: none; }
 }
 @media (max-width: 600px) {
   .app-footer .footer-sep,

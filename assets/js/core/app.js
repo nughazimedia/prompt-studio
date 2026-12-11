@@ -109,6 +109,7 @@ WTS.App = {
     WTS.Router.switchTool(startTool, false);
 
     this.updateFooterCounts();
+    this.initVisitorStats();
     WTS.SavedPrompts.updateBadge();
 
     console.log('PROMPT STUDIO v' + WTS.version + ' ready');
@@ -358,6 +359,92 @@ WTS.App = {
     } catch(e) {
       // Catalog not yet loaded
     }
+  },
+
+  /* ============================================
+     VISITOR STATS (footer)
+     - Hit counter: Abacus (https://abacus.jasoncameron.dev) gratis,
+       tanpa signup, tanpa API key, mendukung CORS. Menggunakan
+       namespace unik per-deployment agar tidak bocor antar repo.
+     - GitHub stars badge: shields.io, link ke repo.
+     ============================================ */
+  VISITOR_STATS: {
+    // === GANTI dengan repo GitHub Anda setelah publish ===
+    // Format: 'username/repo' (mis. 'zai/prompt-studio').
+    // Kosongkan ('') untuk menyembunyikan badge bintang.
+    githubRepo: 'username/prompt-studio',
+    // Namespace unik untuk hit counter (ganti agar count mulai dari 0).
+    hitNamespace: 'prompt-studio-v3',
+    hitKey: 'visits',
+  },
+
+  initVisitorStats() {
+    this._initHitCounter();
+    this._initGithubStars();
+  },
+
+  _initHitCounter() {
+    const el = document.getElementById('footer-visitor-count');
+    if (!el) return;
+    const ns = encodeURIComponent(this.VISITOR_STATS.hitNamespace);
+    const key = encodeURIComponent(this.VISITOR_STATS.hitKey);
+    const url = `https://abacus.jasoncameron.dev/hit/${ns}/${key}`;
+    fetch(url, { method: 'GET' })
+      .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
+      .then(data => {
+        const v = (data && typeof data.value === 'number') ? data.value : null;
+        el.textContent = v != null ? ('👁 ' + this._formatCount(v)) : '👁 —';
+      })
+      .catch(() => { el.textContent = '👁 —'; });
+    // Tampilkan placeholder sambil menunggu response
+    el.textContent = '👁 …';
+  },
+
+  _initGithubStars() {
+    const a = document.getElementById('footer-github-stars');
+    if (!a) return;
+    const repo = (this.VISITOR_STATS.githubRepo || '').trim();
+    if (!repo || repo === 'username/prompt-studio') {
+      // Repo belum dikonfigurasi → sembunyikan badge + separator-nya
+      a.style.display = 'none';
+      const sep = a.previousElementSibling;
+      if (sep && sep.classList && sep.classList.contains('footer-stats-sep')) {
+        sep.style.display = 'none';
+      }
+      return;
+    }
+    const repoPath = repo.replace(/^https?:\/\/github\.com\//, '').replace(/\/+$/, '');
+    a.href = `https://github.com/${repoPath}`;
+    const img = a.querySelector('img');
+    if (img) {
+      // Reset inline display (mungkin 'none' dari konfigurasi sebelumnya)
+      a.style.display = '';
+      const sep = a.previousElementSibling;
+      if (sep && sep.classList && sep.classList.contains('footer-stats-sep')) {
+        sep.style.display = '';
+      }
+      // Label ★ URL-encoded agar konsisten lintas browser
+      img.src = `https://img.shields.io/github/stars/${repoPath}?style=flat&logo=github&color=yellow&label=%E2%98%85`;
+      // Sembunyikan hanya jika gambar BENAR-BENAR gagal load (naturalWidth 0
+      // setelah complete). Sekali event 'error' saat src diganti saat runtime
+      // tidak boleh men-trigger hide permanen.
+      img.onerror = () => {
+        // Beri waktu browser menyelesaikan; cek state final
+        setTimeout(() => {
+          if (img.complete && img.naturalWidth === 0) {
+            a.style.display = 'none';
+            const s = a.previousElementSibling;
+            if (s && s.classList && s.classList.contains('footer-stats-sep')) s.style.display = 'none';
+          }
+        }, 500);
+      };
+    }
+  },
+
+  _formatCount(n) {
+    // 1.234 format (Indonesia) untuk angka besar
+    if (n >= 1000) return n.toLocaleString('id-ID');
+    return String(n);
   },
 
   updateHistoryButtons() {
