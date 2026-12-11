@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="PROMPT STUDIO - Platform untuk membuat, mengedit, dan menghasilkan prompt AI profesional dengan format terstruktur.">
   <title>PROMPT STUDIO — Create. Design. Generate. Produce.</title>
 
@@ -67,12 +67,14 @@
         <button class="primary-btn" data-action="export-catalog" title="Download prompt-catalog.js baru (semua prompt + yang disimpan)">📤 <span class="label-hide">Export</span></button>
         <button class="icon-btn" data-action="donate" title="Dukung pengembangan via donasi" style="color:#f59e0b">❤</button>
 
-        <button class="icon-btn mobile-sidebar-toggle" title="Pengaturan" style="display:none">⚙</button>
+        <button class="icon-btn mobile-sidebar-toggle" title="Buka panel pengaturan" aria-label="Buka panel pengaturan" style="display:none">☰</button>
       </div>
     </header>
 
     <!-- ============================ BODY ============================ -->
     <div class="app-body">
+      <!-- Sidebar mobile backdrop (tap to close) -->
+      <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
       <!-- Canvas Area -->
       <div class="app-canvas-area">
         <div class="canvas-toolbar">

@@ -199,21 +199,6 @@ button { cursor: pointer; background: none; border: none; }
   border-radius: 3px;
   display: block;
 }
-@media (max-width: 900px) {
-  .app-footer .footer-right { display: none; }
-}
-@media (max-width: 700px) {
-  /* Sembunyikan counter & badge di layar sempit agar footer tidak crowded */
-  .app-footer .footer-stats-sep,
-  .app-footer .footer-visitor,
-  .app-footer .footer-github-stars { display: none; }
-}
-@media (max-width: 600px) {
-  .app-footer .footer-sep,
-  .app-footer .footer-version,
-  .app-footer .footer-link[data-action="download-zip"] { display: none; }
-  :root { --footer-h: 24px; }
-}
 
 /* ============================================
    HEADER
@@ -1197,8 +1182,40 @@ input[type="checkbox"] {
 }
 
 /* ============================================
-   RESPONSIVE - MOBILE
+   RESPONSIVE - MOBILE / SMALL SCREENS
    ============================================ */
+
+/* Sidebar backdrop (mobile drawer overlay) */
+.sidebar-backdrop {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 40;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.sidebar-backdrop.show {
+  display: block;
+  opacity: 1;
+}
+.sidebar-handle { display: none; }
+.mobile-sidebar-toggle { display: none; }
+
+/* ===== Tablet & small desktop (≤900px) ===== */
+@media (max-width: 900px) {
+  .app-footer .footer-right { display: none; }
+  .header-search { max-width: 280px; }
+}
+
+/* ===== Hide footer stats counter/badge between phone & tablet (≤700px) ===== */
+@media (max-width: 700px) {
+  .app-footer .footer-stats-sep,
+  .app-footer .footer-visitor,
+  .app-footer .footer-github-stars { display: none; }
+}
+
+/* ===== Tablet portrait & large phone (≤768px) ===== */
 @media (max-width: 768px) {
   :root {
     --header-h: 48px;
@@ -1211,19 +1228,17 @@ input[type="checkbox"] {
   .app-sidebar {
     position: absolute;
     bottom: 0; left: 0; right: 0;
-    height: 50vh;
+    height: 55vh;
+    max-height: 55vh;
     transform: translateY(100%);
-    transition: transform 300ms ease;
+    transition: transform 280ms ease;
     border-left: none;
     border-top: 1px solid var(--border);
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     z-index: 50;
+    box-shadow: 0 -8px 32px rgba(0,0,0,0.4);
   }
   .app-sidebar.open { transform: translateY(0); }
-  .header-brand .tagline { display: none; }
-  .header-project-name input { max-width: 120px; }
-  .header-actions .label-hide { display: none; }
-  .tools-dropdown { width: 95vw; }
   .sidebar-handle {
     display: block !important;
     position: absolute;
@@ -1232,16 +1247,147 @@ input[type="checkbox"] {
     background: var(--border-light);
     border-radius: 2px;
   }
-  .canvas-container { padding: 12px; }
-}
-
-.sidebar-handle { display: none; }
-
-.mobile-sidebar-toggle {
-  display: none;
-}
-@media (max-width: 768px) {
   .mobile-sidebar-toggle { display: flex; }
+
+  /* Header: compact brand (logo only), smaller gaps */
+  .header-brand {
+    padding-right: 8px;
+    margin-right: 4px;
+    gap: 6px;
+  }
+  .header-brand .tagline { display: none; }
+  .header-brand .name { font-size: 13px; }
+  .header-actions .label-hide { display: none; }
+  .header-search { max-width: none; min-width: 80px; flex: 1 1 auto; }
+  .tools-dropdown { width: 95vw; left: 0; }
+  .canvas-container { padding: 12px; }
+  .canvas-toolbar { padding: 0 8px; gap: 4px; }
+  .canvas-toolbar .tool-name { font-size: 12px; }
+}
+
+/* ===== Phone (≤600px) ===== */
+@media (max-width: 600px) {
+  :root {
+    --header-h: 44px;
+    --footer-h: 24px;
+  }
+  /* Header: hide brand name, keep logo only; search takes priority space */
+  .header-brand {
+    padding-right: 6px;
+    margin-right: 4px;
+    border-right: 1px solid var(--border);
+  }
+  .header-brand .name { display: none; }
+  .header-brand .logo { width: 26px; height: 26px; font-size: 13px; }
+
+  /* Tools menu button: icon only */
+  .header-tools-menu button .label-hide { display: none; }
+  .header-tools-menu button { padding: 6px 8px; }
+
+  /* Search: full flexible width */
+  .header-search { flex: 1 1 auto; min-width: 60px; }
+  .header-search input,
+  .header-search input[type="search"] {
+    padding: 6px 10px 6px 32px !important;
+    font-size: 12px;
+  }
+  .header-search-icon { left: 8px; font-size: 12px; }
+
+  /* Header actions: smaller buttons */
+  .header-actions { gap: 2px; }
+  .icon-btn { width: 30px; height: 30px; font-size: 13px; }
+  .ghost-btn { padding: 6px 8px; font-size: 12px; }
+  .primary-btn { padding: 6px 10px; font-size: 12px; }
+  .header-actions > span { display: none; } /* hide the 1px divider */
+
+  /* Canvas: minimal padding */
+  .canvas-container { padding: 8px; }
+  .canvas-toolbar { height: 36px; padding: 0 6px; }
+  .canvas-toolbar .divider { display: none; }
+  .marquee-greeting { display: none; } /* free up space on tiny screens */
+  .canvas-toolbar .tool-name { font-size: 12px; }
+
+  /* Sidebar: bigger drawer on small phones */
+  .app-sidebar { height: 62vh; max-height: 62vh; }
+
+  /* Footer: keep essentials only, prevent overflow */
+  .app-footer { padding: 0 8px; font-size: 10px; }
+  .app-footer .footer-sep,
+  .app-footer .footer-version,
+  .app-footer .footer-link[data-action="download-zip"],
+  .app-footer .footer-stats-sep,
+  .app-footer .footer-visitor,
+  .app-footer .footer-github-stars { display: none; }
+  .app-footer .footer-text { font-size: 10px; }
+  .app-footer .footer-left { gap: 4px; }
+
+  /* Modals: edge-to-edge, minimal padding */
+  .modal-overlay { padding: 0; align-items: stretch; }
+  .modal {
+    max-width: 100%;
+    max-height: 100vh;
+    border-radius: 0;
+    width: 100%;
+  }
+  .modal-header { padding: 12px 14px; }
+  .modal-header h3 { font-size: 14px; }
+  .modal-body { padding: 14px; }
+  .modal-footer { padding: 10px 14px; flex-wrap: wrap; gap: 6px; }
+  .modal-footer .ghost-btn,
+  .modal-footer .primary-btn,
+  .modal-footer .btn-danger { min-width: 72px; padding: 8px 12px; font-size: 12px; }
+
+  /* Form rows: single column on narrow screens */
+  .row-2, .row-3 { grid-template-columns: 1fr; gap: 8px; }
+}
+
+/* ===== Very small phone (≤380px) ===== */
+@media (max-width: 480px) {
+  /* Header: hide undo/redo/reset icon buttons (keyboard shortcuts still work).
+     Keeps the essential Code Generator / Save / Export / Donate / sidebar-toggle visible. */
+  .header-actions .icon-btn[data-action="undo"],
+  .header-actions .icon-btn[data-action="redo"],
+  .header-actions .icon-btn[data-action="reset"] { display: none; }
+}
+
+@media (max-width: 380px) {
+  :root {
+    --header-h: 42px;
+  }
+  /* Search collapses to icon, expandable on focus */
+  .header-search { flex: 0 0 32px; min-width: 0; overflow: hidden; transition: flex 200ms ease; }
+  .header-search:focus-within { flex: 1 1 auto; }
+  .header-search input { font-size: 11px; }
+
+  /* Header: tighter */
+  .header-actions .ghost-btn,
+  .header-actions .primary-btn { padding: 5px 6px; font-size: 11px; }
+  .icon-btn { width: 28px; height: 28px; font-size: 12px; }
+
+  /* Footer: absolute minimum */
+  .app-footer .footer-text { font-size: 9px; }
+  .app-footer .footer-logo { width: 14px; height: 14px; font-size: 9px; }
+
+  /* Modals full bleed */
+  .modal-header { padding: 10px 12px; }
+  .modal-body { padding: 12px; }
+  .modal-footer { padding: 8px 12px; }
+
+  /* Sidebar near full height */
+  .app-sidebar { height: 70vh; max-height: 70vh; }
+
+  /* Notification: fit narrow screen */
+  .notif { min-width: 0; width: calc(100vw - 24px); max-width: 320px; margin: 0 12px; }
+  .notifications { right: 0; left: 0; bottom: 34px; align-items: center; }
+}
+
+/* ===== Landscape phone (short height) ===== */
+@media (max-height: 480px) and (orientation: landscape) {
+  :root { --header-h: 40px; --footer-h: 22px; }
+  .app-sidebar { height: 80vh; max-height: 80vh; }
+  .canvas-container { padding: 6px; }
+  .marquee-greeting { display: none; }
+  .canvas-toolbar { height: 32px; }
 }
 
 /* ============================================

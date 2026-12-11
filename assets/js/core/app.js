@@ -210,6 +210,12 @@ WTS.App = {
     // Mobile sidebar toggle
     document.querySelector('.mobile-sidebar-toggle')?.addEventListener('click', () => {
       document.querySelector('.app-sidebar').classList.toggle('open');
+      document.getElementById('sidebar-backdrop')?.classList.toggle('show');
+    });
+    // Tap backdrop to close sidebar
+    document.getElementById('sidebar-backdrop')?.addEventListener('click', () => {
+      document.querySelector('.app-sidebar').classList.remove('open');
+      document.getElementById('sidebar-backdrop')?.classList.remove('show');
     });
   },
 

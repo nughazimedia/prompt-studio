@@ -173,10 +173,10 @@ WTS.SavedPrompts = {
 WTS.Donate = {
   // Bisa diubah ke link donasi pilihan user (Saweria/Trakteer/Ko-fi/PayPal)
   LINKS: [
-    { name: 'Saweria', url: 'https://saweria.co/abughazimedia', emoji: '🟡' },
+    { name: 'Saweria', url: 'https://saweria.co/', emoji: '🟡' },
     { name: 'Trakteer', url: 'https://trakteer.id/', emoji: '🎁' },
     { name: 'Ko-fi', url: 'https://ko-fi.com/', emoji: '☕' },
-	{ name: 'BCA', url: '0542372794', emoji: '🏦' },
+    { name: 'PayPal', url: 'https://paypal.me/', emoji: '💳' },
   ],
 
   show() {

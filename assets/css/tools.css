@@ -574,3 +574,35 @@
   cursor: pointer;
 }
 .element-list-item .visibility:hover { color: var(--accent); }
+
+/* ============================================
+   RESPONSIVE OVERRIDES (tools.css)
+   ============================================ */
+@media (max-width: 600px) {
+  /* Prayer times: 5 cols → 2 cols (auto-rows fill) */
+  .prayer-times {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    padding: 12px;
+  }
+  .prayer-time-card { padding: 8px 6px; }
+  /* Text stats already 2 cols, keep */
+  /* Preset & platform grids: tighter min */
+  .preset-grid { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 4px; }
+  .platform-grid { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 4px; }
+  /* Prompt builder presets: tighter */
+  .pbldr-presets { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 5px; }
+  /* Doc preview padding reduce */
+  .doc-preview { padding: 20px; }
+}
+
+@media (max-width: 380px) {
+  /* Prayer times: 1 col on very narrow */
+  .prayer-times { grid-template-columns: 1fr; }
+  /* Preset & platform: min smaller */
+  .preset-grid { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); }
+  .platform-grid { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); }
+  .pbldr-presets { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); }
+  /* Doc preview edge-to-edge */
+  .doc-preview { padding: 14px; border-radius: 0; }
+}

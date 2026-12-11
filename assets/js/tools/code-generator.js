@@ -145,6 +145,7 @@ WTS.Tools.CodeGenerator = {
         .cg-sidebar-scroll { flex: 1; overflow-y: auto; padding: 16px; }
         .cg-sidebar-actions { border-top: 1px solid var(--border); padding: 12px 16px; background: var(--bg-panel); flex-shrink: 0; }
         @media (max-width: 768px) { .cg-row-2, .cg-row-3 { grid-template-columns: 1fr; } .cg-root { padding: 12px; } }
+        @media (max-width: 380px) { .cg-root { padding: 8px; } .cg-card { padding: 12px; } }
       `;
       document.head.appendChild(style);
     }

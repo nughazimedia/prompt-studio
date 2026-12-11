@@ -686,6 +686,27 @@ WTS.Tools.PromptCatalog = {
         .pc-preview mark { background: var(--accent-soft); color: var(--accent); font-weight: 700; padding: 0 2px; border-radius: 2px; }
         .pc-modal-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
         @media (max-width: 768px) { .pc-grid { grid-template-columns: 1fr; } .pc-root { padding: 12px; } }
+        @media (max-width: 600px) {
+          .pc-root { padding: 8px; }
+          .pc-grid { gap: 8px; }
+          .pc-card { padding: 12px; }
+          .pc-card-title { font-size: 13px; }
+          .pc-card-text { font-size: 11px; }
+          .pc-sec-head h2 { font-size: 14px; }
+          /* Prompt modal: full-bleed edge-to-edge */
+          .pc-modal-overlay { padding: 0; }
+          .pc-modal { max-width: 100%; max-height: 100vh; border-radius: 0; padding: 16px; }
+          .pc-modal h3 { font-size: 15px; padding-right: 36px; }
+          .pc-inputs input, .pc-inputs textarea { font-size: 12px; }
+          .pc-preview { font-size: 11px; padding: 10px; }
+        }
+        @media (max-width: 380px) {
+          .pc-card { padding: 10px; }
+          .pc-card-actions { flex-wrap: wrap; }
+          .pc-modal { padding: 12px; }
+          .pc-modal-actions { flex-direction: column; }
+          .pc-modal-actions .pc-btn { width: 100%; }
+        }
         /* Sidebar: list scroll, Aksi statis (Bug fix: aksi sidebar tidak ikut scroll) */
         .pc-sidebar-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; }
         .pc-sidebar-actions { flex: 0 0 auto; border-top: 1px solid var(--border); background: var(--bg-panel); }
